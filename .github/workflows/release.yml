@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: 4.0.10
+          ruby-version: 4.1.0
           bundler-cache: true
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
@@ -50,7 +50,7 @@ jobs:
           persist-credentials: false
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: 4.0.10
+          ruby-version: 4.1.0
           bundler-cache: true
       - run: bin/verify-release-tag
       - uses: rubygems/release-gem@7f9650160c1a4e7989fdc9855807bdbd421d8b6b # v1
