@@ -10,7 +10,8 @@ require 'yaml'
 RSpec.describe 'release workflow' do
   subject(:workflow) { File.read(File.expand_path('../../.github/workflows/release.yml', __dir__)) }
 
-  let(:jobs) { YAML.safe_load(workflow).fetch('jobs') }
+  let(:config) { YAML.safe_load(workflow) }
+  let(:jobs) { config.fetch('jobs') }
   let(:propagation) { jobs.fetch('await_release') }
 
   let(:disallowed_triggers) do
@@ -28,7 +29,9 @@ RSpec.describe 'release workflow' do
   end
 
   it 'keeps OIDC permission and publishing out of the validation job' do
-    expect(jobs.dig('verify', 'permissions', 'id-token')).not_to eq('write')
+    permissions = jobs.fetch('verify').fetch('permissions') { config.fetch('permissions') }
+
+    expect(permissions).to eq('contents' => 'read')
     expect(jobs.dig('verify', 'steps').to_yaml).not_to include('rubygems/release-gem')
     expect(jobs.dig('publish', 'permissions', 'id-token')).to eq('write')
   end
@@ -39,7 +42,7 @@ RSpec.describe 'release workflow' do
     expect(release.dig('with', 'await-release')).to be(false)
     expect(propagation.fetch('needs')).to eq('publish')
     expect(propagation.fetch('steps').last.fetch('run'))
-      .to eq('ruby -Ilib exe/rubygems-await "activeadmin-react:${GITHUB_REF_NAME#v}"')
+      .to eq('ruby -Ilib exe/rubygems-await --timeout 480 "activeadmin-react:${GITHUB_REF_NAME#v}"')
   end
 
   it 'runs the pinned fork without publishing permissions or persisted credentials' do
