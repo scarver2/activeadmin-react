@@ -26,6 +26,8 @@ group :test do
 end
 
 group :development, :test do
+  gem 'brakeman', require: false
+  gem 'bundler-audit', require: false
   gem 'importmap-rails', '~> 2.2', require: false
   gem 'rake', '~> 13.0', require: false
   gem 'rubocop', '~> 1.81', require: false
