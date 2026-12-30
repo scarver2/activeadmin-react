@@ -54,3 +54,25 @@ jobs:
           bundler-cache: true
       - run: bin/verify-release-tag
       - uses: rubygems/release-gem@7f9650160c1a4e7989fdc9855807bdbd421d8b6b # v1
+        with:
+          await-release: false
+
+  # Restore release-gem's default wait once RubyGems ships the fix for
+  # https://github.com/segiddins/rubygems-await/issues/223 (PR #224).
+  await_release:
+    name: Verify RubyGems propagation
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: scarver2/rubygems-await
+          ref: 19d4b44ffc88a781c6fa82a9cac3a42e7b9a534b
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: 4.1.0
+      - run: ruby -Ilib exe/rubygems-await "activeadmin-react:${GITHUB_REF_NAME#v}"

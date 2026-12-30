@@ -57,6 +57,18 @@ public APIs.
 Never publish from an unreviewed working tree or store a long-lived RubyGems API key when
 Trusted Publishing is available.
 
+## RubyGems propagation
+
+After publication, the read-only **Verify RubyGems propagation** job checks the
+tagged version using a pinned commit of [scarver2/rubygems-await](https://github.com/scarver2/rubygems-await/commit/19d4b44ffc88a781c6fa82a9cac3a42e7b9a534b).
+If this check fails, confirm the version on RubyGems and rerun only the failed
+job. Leave the tag and the successful publish job intact.
+
+The fork addresses [Bundler 4.1 compatibility](https://github.com/segiddins/rubygems-await/issues/223).
+Once an upstream gem containing the fix is released, verify it against an
+already published version on Ruby 4.1. Then remove the `await_release` job and
+the `await-release: false` override together, and update the workflow specs.
+
 —
 Stan Carver II
 Made in Texas 🤠
