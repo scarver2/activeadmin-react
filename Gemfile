@@ -21,7 +21,7 @@ group :test do
   gem 'json', '< 3', require: false
   gem 'puma', '~> 7.2', '>= 7.2.5', require: false
   gem 'rspec', '~> 3.13', require: false
-  gem 'simplecov', '~> 0.22', require: false
+  gem 'simplecov', '~> 1.3', '>= 1.3.3', require: false
   gem 'sqlite3', '~> 2.9', require: false
 end
 
