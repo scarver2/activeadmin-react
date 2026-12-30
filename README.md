@@ -11,7 +11,7 @@ ActiveAdmin React keeps administrative pages Rails-first and server-rendered whi
 Add the gem to a Rails application that uses ActiveAdmin:
 
 ```ruby
-gem "activeadmin-react", "0.3.0", require: "active_admin/react"
+gem "activeadmin-react", "0.4.0", require: "active_admin/react"
 ```
 
 Then run `bundle install`. The gem requires Ruby 3.3 or newer, Rails 8.x, and ActiveAdmin `4.0.0.beta24` or newer within the 4.x line. The JavaScript runtime uses the React 18/19 `createRoot` API; the host supplies `react` and `react-dom` and remains responsible for compiling and serving browser assets.
@@ -71,7 +71,7 @@ otherwise stable gem path, add a compiler path such as:
     "baseUrl": ".",
     "paths": {
       "active_admin/react": [
-        "vendor/bundle/ruby/4.0.0/gems/activeadmin-react-0.3.0/app/javascript/active_admin/react"
+        "vendor/bundle/ruby/4.0.0/gems/activeadmin-react-0.4.0/app/javascript/active_admin/react"
       ]
     }
   }
