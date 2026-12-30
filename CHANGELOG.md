@@ -6,6 +6,10 @@ All notable changes to ActiveAdmin React are recorded here. During ordinary pre-
 
 ## Unreleased
 
+### Changed
+
+- Raised the minimum supported ActiveAdmin version to `4.0.0.beta24`.
+
 ## 0.3.0 — 2026-09-19
 
 This release advances the MINOR line because it adds a public TypeScript contract for
