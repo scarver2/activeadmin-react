@@ -6,9 +6,21 @@ All notable changes to ActiveAdmin React are recorded here. During ordinary pre-
 
 ## Unreleased
 
-### Changed
+## 0.4.0 — 2026-12-30
 
-- Raised the minimum supported ActiveAdmin version to `4.0.0.beta24`.
+### Breaking change
+
+- ActiveAdmin React now requires ActiveAdmin `>= 4.0.0.beta24, < 5`. If your
+  application pins beta23, update that pin before upgrading this gem. Ruby
+  3.3 or newer and Rails 8.x remain supported.
+
+### Development and testing
+
+- Added Ruby 4.1 to CI alongside Ruby 3.3, 3.4, and 4.0.
+- Added `bin/check` to run RuboCop, bundler-audit, Brakeman, Semgrep, and
+  gitleaks locally and in CI.
+- Enabled explicit CSRF protection in the dummy Rails app and updated Ruby
+  and JavaScript test dependencies to address security advisories.
 
 ## 0.3.0 — 2026-09-19
 
