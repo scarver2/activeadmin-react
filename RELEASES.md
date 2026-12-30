@@ -17,10 +17,26 @@ prerelease was `0.1.0.alpha1`; subsequent ordinary pre-1.0 development does not 
   Versioning's `0.y.z` rules.
 - Increment PATCH within the current MINOR line for fixes and small backward-compatible
   improvements.
-- Keep Rodeo-specific business behavior outside the gem. Rodeo dogfooding supplies the
-  primary evidence for whether generally useful contracts are ready to stabilize.
-- Track ActiveAdmin 4 closely and consider generally useful ActiveAdmin or Arbre fixes for
-  upstream contribution instead of permanent private patches.
+
+## Choosing changes from real-world use
+
+Start using the gem in Rodeo and Showcase as soon as the relevant feature is
+available. Use the problems those applications encounter to guide improvements.
+
+- Before implementing a change, open a focused issue with a concrete example
+  from a host application, a community report, or an upstream change. Describe
+  the current workaround, who would benefit, and how to verify the fix.
+- Keep application-specific UI and business rules in the host. Add a shared
+  component, asset adapter, testing helper, or Arbre shortcut when the issue
+  demonstrates a reusable need. For example, document a host's Vite setup
+  before introducing an adapter to handle repeated configuration across hosts.
+- Keep instrumentation independent of any monitoring vendor. Introduce a
+  framework-neutral API only when a concrete use case requires it.
+- Track ActiveAdmin 4 and Arbre releases. Propose broadly useful fixes upstream
+  and expand compatibility when a release or a consumer demonstrates the need.
+- Document new components and adapters and test them in a host application.
+  Apply the pre-1.0 version rules above and explain any breaking change and
+  migration steps in the release notes.
 
 ## Major-release stabilization
 
