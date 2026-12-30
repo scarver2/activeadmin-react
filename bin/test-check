@@ -22,9 +22,6 @@ id = "synthetic-history-regression"
 description = "Noncredential history test marker"
 regex = '''CHECKTEST_[0-9]{12}'''
 EOF
-export GITLEAKS_CONFIG="$tmp/gitleaks.toml"
-export CHECK_SKIP="rubocop bundler-audit brakeman semgrep"
-unset CHECK_BASE
 
 fail() {
   echo "bin/test-check: $*" >&2
@@ -34,7 +31,11 @@ fail() {
 expect() {
   local wanted="$1" rc=0
   shift
-  "$@" > "$tmp/result" 2>&1 || rc=$?
+  # Only bin/check should see the synthetic rule. Fixture commits must
+  # run the installed pre-commit hook with its normal scanner settings.
+  env -u CHECK_BASE GITLEAKS_CONFIG="$tmp/gitleaks.toml" \
+    CHECK_SKIP="rubocop bundler-audit brakeman semgrep" \
+    "$@" > "$tmp/result" 2>&1 || rc=$?
   if [[ "$rc" != "$wanted" ]]; then
     cat "$tmp/result" >&2
     fail "expected exit $wanted, got $rc"
