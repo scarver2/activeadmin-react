@@ -3,11 +3,16 @@
 
 require 'spec_helper'
 require 'open3'
+require 'yaml'
 
 # A workflow is executable configuration rather than a Ruby class.
 # rubocop:disable-next RSpec/DescribeClass
 RSpec.describe 'release workflow' do
   subject(:workflow) { File.read(File.expand_path('../../.github/workflows/release.yml', __dir__)) }
+
+  let(:config) { YAML.safe_load(workflow) }
+  let(:jobs) { config.fetch('jobs') }
+  let(:propagation) { jobs.fetch('await_release') }
 
   let(:disallowed_triggers) do
     ['pull_request:', 'workflow_dispatch:', 'branches:', '- "v*"', '- "v0.*.*.alpha*"', '- "v0.*.*.beta*"']
@@ -24,10 +29,28 @@ RSpec.describe 'release workflow' do
   end
 
   it 'keeps OIDC permission and publishing out of the validation job' do
-    verify_job, publish_job = workflow.split(/^  publish:/, 2)
+    permissions = jobs.fetch('verify').fetch('permissions') { config.fetch('permissions') }
 
-    expect(verify_job).not_to include('id-token: write', 'rubygems/release-gem')
-    expect(publish_job).to include('id-token: write', 'rubygems/release-gem')
+    expect(permissions).to eq('contents' => 'read')
+    expect(jobs.dig('verify', 'steps').to_yaml).not_to include('rubygems/release-gem')
+    expect(jobs.dig('publish', 'permissions', 'id-token')).to eq('write')
+  end
+
+  it 'waits for the tagged gem separately after a successful publish' do
+    release = jobs.fetch('publish').fetch('steps').find { |step| step['uses']&.start_with?('rubygems/release-gem@') }
+
+    expect(release.dig('with', 'await-release')).to be(false)
+    expect(propagation.fetch('needs')).to eq('publish')
+    expect(propagation.fetch('steps').last.fetch('run'))
+      .to eq('ruby -Ilib exe/rubygems-await --timeout 480 "activeadmin-react:${GITHUB_REF_NAME#v}"')
+  end
+
+  it 'runs the pinned fork without publishing permissions or persisted credentials' do
+    checkout = propagation.fetch('steps').first.fetch('with')
+
+    expect(propagation.fetch('permissions')).to eq('contents' => 'read')
+    expect(checkout).to include('repository' => 'scarver2/rubygems-await', 'persist-credentials' => false)
+    expect(checkout.fetch('ref')).to match(/\A[0-9a-f]{40}\z/)
   end
 
   it 'contains no long-lived RubyGems credential path' do
